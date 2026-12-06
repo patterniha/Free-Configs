@@ -937,7 +937,7 @@ try:
           "endpoints: an IPv6 address is bracketed in the published link")
     check(parse_line(v6.to_link()).address == "2606:4700::1",
           "endpoints: and parses back to the bare address")
-    check(v6.to_outbound("t")["settings"]["vnext"][0]["address"] == "2606:4700::1",
+    check(v6.to_outbound("t")["settings"]["address"] == "2606:4700::1",
           "endpoints: the outbound gets the bare IPv6 address")
     check("@cf.example.net:2096?" in published[3].to_link(),
           "endpoints: a hostname is published as written")
@@ -1422,10 +1422,13 @@ for key in ("type", "security", "host", "path", "sni", "headerType"):
 check(again.extra.get("scy") == "aes-128-gcm", "vmess: the cipher survives a round trip")
 
 outbound = vm.to_outbound("t")
-user = outbound["settings"]["vnext"][0]["users"][0]
+settings = outbound["settings"]
 check(outbound["protocol"] == "vmess", "vmess: outbound protocol")
-check(user["alterId"] == 0 and user["security"] == "aes-128-gcm",
-      "vmess: alterId and cipher reach the outbound")
+check(settings["id"] == "33333333-3333-3333-3333-333333333333"
+      and settings["security"] == "aes-128-gcm",
+      "vmess: uuid and cipher reach the outbound")
+check("alterId" not in settings,
+      "vmess: no alterId in the outbound -- the core has no such field")
 check(outbound["streamSettings"]["network"] == "ws", "vmess: net maps to the stream network")
 
 real_include = transform.INCLUDE_VMESS
@@ -1519,6 +1522,30 @@ for node in grpc:
         "outbound: grpc authority comes from host",
     )
 
+# Xray-core v26.11.30 dropped the nested vnext/servers settings: a vless
+# outbound written that way fails to load with 'VLESS: "address" is not set',
+# which took down every preflight probe and with it the whole build. The
+# server and its user sit flat in settings, for every protocol.
+FLAT_SETTINGS = {
+    "vless": {"address": "h.example", "port": 443,
+              "id": "11111111-1111-1111-1111-111111111111", "encryption": "none"},
+    "trojan": {"address": "h.example", "port": 443, "password": "pa:ss@word"},
+    "vmess": {"address": "9.9.9.9", "port": 2053,
+              "id": "33333333-3333-3333-3333-333333333333", "security": "aes-128-gcm"},
+}
+for scheme, line in (
+    ("vless", "vless://11111111-1111-1111-1111-111111111111@h.example:443?type=ws&host=a.example"),
+    ("trojan", "trojan://pa:ss@word@h.example:443?type=ws&host=a.example"),
+    ("vmess", VMESS_FULL),
+):
+    settings = parse_line(line).to_outbound("t")["settings"]
+    check(settings == FLAT_SETTINGS[scheme],
+          f"outbound: {scheme} settings are flat, with no vnext or servers list")
+flowing = parse_line("vless://11111111-1111-1111-1111-111111111111@h.example:443"
+                     "?type=ws&host=a.example&flow=xtls-rprx-vision")
+check(flowing.to_outbound("t")["settings"].get("flow") == "xtls-rprx-vision",
+      "outbound: a vless flow sits beside the id")
+
 # --- health check: routing safety and bisection ------------------------------
 # These do not need a network or an Xray binary, but they guard the property
 # everything else rests on: a node must only be able to pass by carrying real
@@ -1565,12 +1592,9 @@ mixed = batch[:2] + [poisoned] + batch[2:]
 
 def _stub_accepted(xray, cfg, directory):
     """Stand in for Xray: reject any config containing the poisoned node."""
-    for outbound in cfg["outbounds"]:
-        for target in outbound.get("settings", {}).get("vnext", []):
-            for user in target.get("users", []):
-                if user.get("id") == POISON:
-                    return False
-    return True
+    return not any(
+        outbound.get("settings", {}).get("id") == POISON for outbound in cfg["outbounds"]
+    )
 
 
 real_accepted = healthcheck._config_accepted

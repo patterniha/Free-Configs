@@ -307,27 +307,32 @@ class Node:
         if sockopt:
             stream["sockopt"] = sockopt
 
+        # Flat settings: the server and its one user side by side, not nested
+        # in a vnext/servers list. Xray-core removed the nested form in
+        # 5780f0df (first released in v26.11.30) and now refuses it as
+        # 'VLESS: "address" is not set'; the flat form has been accepted since
+        # September 2025, so every core MIN_XRAY_VERSION admits takes it.
         port = int(self.port)
         if self.scheme == "vless":
-            user = {"id": self.uid, "encryption": self.get("encryption") or "none"}
-            if self.get("flow"):
-                user["flow"] = self.get("flow")
-            settings = {"vnext": [{"address": self.address, "port": port, "users": [user]}]}
-        elif self.scheme == "trojan":
             settings = {
-                "servers": [{"address": self.address, "port": port, "password": self.uid}]
-            }
-        else:  # vmess
-            try:
-                alter_id = int(self.extra.get("aid", 0) or 0)
-            except (TypeError, ValueError):
-                alter_id = 0
-            user = {
+                "address": self.address,
+                "port": port,
                 "id": self.uid,
-                "alterId": alter_id,
+                "encryption": self.get("encryption") or "none",
+            }
+            if self.get("flow"):
+                settings["flow"] = self.get("flow")
+        elif self.scheme == "trojan":
+            settings = {"address": self.address, "port": port, "password": self.uid}
+        else:  # vmess
+            # No alterId: the core has no such field and ignores the key, so
+            # the link's aid (kept in extra for the round trip) is not passed.
+            settings = {
+                "address": self.address,
+                "port": port,
+                "id": self.uid,
                 "security": self.extra.get("scy") or "auto",
             }
-            settings = {"vnext": [{"address": self.address, "port": port, "users": [user]}]}
 
         return {
             "tag": tag,
