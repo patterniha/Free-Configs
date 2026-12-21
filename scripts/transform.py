@@ -205,7 +205,7 @@ VARIANTS_ENCODED = [
         # prefix_name
         "F&F",
         # ip
-        "104.18.32.47",
+        "188.114.99.0",
         # port
         "443",
         # fm
@@ -251,7 +251,7 @@ VARIANTS_ENCODED = [
         # prefix_name
         "Decoy222",
         # ip
-        "104.18.32.47",
+        "188.114.99.0",
         # port
         "443",
         # fm
