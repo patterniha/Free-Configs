@@ -52,3 +52,16 @@ https://raw.githubusercontent.com/HnCgs/HomayounConfigs/refs/heads/main/configs.
 https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS.txt
 https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt
 https://raw.githubusercontent.com/SoliSpirit/v2ray-configs/refs/heads/main/all_configs.txt
+https://raw.githubusercontent.com/Danialsamadi/v2go/refs/heads/main/AllConfigsSub.txt
+https://raw.githubusercontent.com/hamedp-71/Sub_Checker_Creator/refs/heads/main/final.txt
+https://raw.githubusercontent.com/fifthidea/TGConfeX/refs/heads/main/sub/sub-full-plaintext.txt
+https://raw.githubusercontent.com/Farid-Karimi/Config-Collector/refs/heads/main/vmess_iran.txt
+https://raw.githubusercontent.com/Farid-Karimi/Config-Collector/refs/heads/main/vless_iran.txt
+https://raw.githubusercontent.com/Farid-Karimi/Config-Collector/refs/heads/main/trojan_iran.txt
+https://raw.githubusercontent.com/Farid-Karimi/Config-Collector/refs/heads/main/ss_iran.txt
+https://raw.githubusercontent.com/Farid-Karimi/Config-Collector/refs/heads/main/mixed_iran.txt
+https://raw.githubusercontent.com/justVisiting992/xray-Config-Collector/refs/heads/main/vmess_iran.txt
+https://raw.githubusercontent.com/justVisiting992/xray-Config-Collector/refs/heads/main/vless_iran.txt
+https://raw.githubusercontent.com/justVisiting992/xray-Config-Collector/refs/heads/main/trojan_iran.txt
+https://raw.githubusercontent.com/justVisiting992/xray-Config-Collector/refs/heads/main/ss_iran.txt
+https://raw.githubusercontent.com/justVisiting992/xray-Config-Collector/refs/heads/main/mixed_iran.txt
