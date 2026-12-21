@@ -248,8 +248,9 @@ def preflight(xray: str) -> list[str]:
     ``cs`` maps to Xray's ``cipherSuites``, which is undocumented, and ``fm``
     masks are newer than most cores -- the fragment's ``lengths``/``delays``
     arrays need v26.6.22, the merge mask v26.10.27 -- all worth proving rather
-    than assuming. A dialMode is not proven here: the core takes any at load
-    and only refuses one it has no code for when it dials.
+    than assuming. Of the dialModes only Decoy222 is proven here, because the
+    core parses it at load; any other it takes at load and only refuses, when
+    it has no code for it, as it dials.
     """
     try:
         version = subprocess.run(

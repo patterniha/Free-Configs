@@ -162,11 +162,11 @@ ALLOWED_TRANSPORTS = ("ws", "xhttp", "websocket", "httpupgrade", "grpc")
 # any testing starts -- fm, echOutbound and fp are validated by the core
 # itself, ech, cs and cp are checked against what the core accepts, because it
 # silently tolerates all three, and esr and tut against what the clients read.
-# dialMode is not: the
-# core takes any string at parse time and only rejects one it has no code for
-# when it dials, so a dialMode the deployed core does not implement would ship
-# as a list that fails at connect time. Keep it matched to what that build
-# supports.
+# dialMode only in part: the core parses a Decoy222 dialMode at load, so the
+# preflight catches a malformed one, but takes any other string there and
+# only rejects one it has no code for when it dials -- an oob or ttl list the
+# deployed core does not implement would ship as a list that fails at connect
+# time. Keep it matched to what that build supports.
 
 
 class Variant(NamedTuple):
@@ -205,7 +205,7 @@ VARIANTS_ENCODED = [
         # prefix_name
         "F&F",
         # ip
-        "188.114.98.0",
+        "104.18.32.47",
         # port
         "443",
         # fm
@@ -239,20 +239,25 @@ VARIANTS_ENCODED = [
         # tut
         "",
     ),
-    # Through an SNI-spoofing relay on the user's own device, listening on
-    # 127.0.0.1:40443, without a fragment or a cipher list, imitating
-    # Chrome's ClientHello.
+    # On the same Cloudflare address, imitating Chrome's ClientHello, without
+    # a fragment or a cipher list. dialMode Decoy222.auto.chatgpt.com sends a
+    # decoy ClientHello for chatgpt.com ahead of the real one, with a TTL the
+    # core derives from the measured hop count to the server ("auto"), so the
+    # decoy reaches the middlebox but expires before the server. Decoy222
+    # works neither beside oob or ttl nor under a fragment mask, and the core
+    # loads it only on Linux and Android (patterniha/Xray-core v26.12.14 or
+    # newer) and Windows (v26.12.20 or newer).
     (
         # prefix_name
-        "Sni-Spoofing",
+        "Decoy222",
         # ip
-        "127.0.0.1",
+        "104.18.32.47",
         # port
-        "40443",
+        "443",
         # fm
         "",
         # dialMode
-        "",
+        "Decoy222.auto.chatgpt.com",
         # security
         "tls",
         # ech
@@ -270,24 +275,33 @@ VARIANTS_ENCODED = [
         # tut
         "",
     ),
-    # On a Cloudflare IPv6 address, imitating Chrome 120's ClientHello,
-    # without a cipher list. dialMode oob.0 sends the first write with a 0x00
-    # byte appended, as TCP urgent (out-of-band) data, and the merge mask holds
-    # writes back to send them together -- after 30 ms without a new one, or
-    # at 16 KiB -- for the first 100 sends. Both need patterniha/Xray-core
-    # v26.10.27 or newer.
+    # On a Cloudflare IPv6 address, imitating Chrome's ClientHello, without a
+    # cipher list. tcp masks wrap the connection in list order, so writes
+    # meet the fragment mask first: it sends the first write as its first 43
+    # bytes and then the rest, pausing 30 ms after each piece. The merge mask
+    # beneath it holds writes back to send them together -- after 30 ms
+    # without a new one, or at 16 KiB -- for the first 100 sends. dialMode
+    # oob.0,0 appends a 0x00 byte, as TCP urgent (out-of-band) data, to each
+    # of the first two writes that reach the socket, the second only once the
+    # peer has acknowledged the first. The masks and the oob list work from
+    # patterniha/Xray-core v26.10.27, the wait for the acknowledgment from
+    # v26.12.14: an earlier core sends both urgent bytes back to back, and the
+    # peer can then leave the first one in the stream.
     (
         # prefix_name
         "IPv6 oob",
         # ip
-        "2a06:98c1:3120::7",
+        "2606:4700:4408::ac40:9bd1",
         # port
         "443",
         # fm
         "%7B%22tcp%22%3A%20%5B%7B%22type%22%3A%20%22merge%22%2C%20%22settings%22%3A%20%7B%22times%22"
-        "%3A%20100%2C%20%22delayMs%22%3A%2030%2C%20%22maxBytes%22%3A%2016384%7D%7D%5D%7D",
+        "%3A%20100%2C%20%22delayMs%22%3A%2030%2C%20%22maxBytes%22%3A%2016384%7D%7D%2C%20%7B%22type"
+        "%22%3A%20%22fragment%22%2C%20%22settings%22%3A%20%7B%22packets%22%3A%20%221-1%22%2C%20%22le"
+        "ngths%22%3A%20%5B%2243%22%5D%2C%20%22delays%22%3A%20%5B%2230%22%5D%2C%20%22maxSplit%22%3A"
+        "%20%222%22%7D%7D%5D%7D",
         # dialMode
-        "oob.0",
+        "oob.0%2C0",
         # security
         "tls",
         # ech
@@ -295,7 +309,7 @@ VARIANTS_ENCODED = [
         # echOutbound
         "",
         # fp
-        "hellochrome_120",
+        "chrome",
         # cs
         "",
         # cp

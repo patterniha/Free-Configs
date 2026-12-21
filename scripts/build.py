@@ -55,12 +55,13 @@ FETCH_ATTEMPTS = 4
 FETCH_TIMEOUT = 45
 
 # The oldest patterniha/Xray-core release that runs everything the shipped
-# variants publish: v26.10.27 added the merge mask and the oob dialMode, and
-# v26.6.22 the fragment's lengths/delays arrays. Raise it when a variant comes
-# to need something newer -- esr under any fingerprint but unsafe needs
-# v26.11.9, and tut on Windows and macOS v26.11.15 -- though CI always runs the
-# newest release regardless.
-MIN_XRAY_VERSION = "v26.10.27"
+# variants publish: v26.12.20 loads the Decoy222 dialMode on Windows too, not
+# only on Linux and Android as v26.12.14 did; v26.12.14 also made each later
+# oob byte wait for the peer's acknowledgment, v26.10.27 added the merge mask
+# and the oob dialMode, and v26.6.22 the fragment's lengths/delays arrays.
+# Raise it when a variant comes to need something newer, though CI always runs
+# the newest release regardless.
+MIN_XRAY_VERSION = "v26.12.20"
 
 # Transient fetch failures worth another attempt. http.client.HTTPException is
 # here for IncompleteRead and BadStatusLine, which are not OSError subclasses:
